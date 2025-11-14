@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Desconecte-se</title>
+    
+    <meta name="description" content=" o equilíbrio digital e o bem-estar através da desconexão consciente. Cuide da sua saúde mental e física com o Desconecte-se." />
+    
+    <!-- Estilos CSS -->
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="global.css" />
+    
+    <!-- Google Fonts removido: usando Helvetica globalmente -->
+
+    <!-- Estilos inline customizados -->
+    <style>
+      html, body {
+        color: hsl(0, 0%, 12%);
+      }
+
+      /* Aplicar Helvetica de forma consistente, sem usar seletor universal */
+      html, body, button, input, textarea, select {
+        font-family: 'Helvetica', 'Arial', sans-serif;
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Helvetica', 'Arial', sans-serif;
+        font-weight: 700;
+      }
+
+      label {
+        font-family: 'Helvetica', 'Arial', sans-serif;
+      }
+
+      .font-bold, strong, b {
+        font-family: 'Helvetica', 'Arial', sans-serif;
+        font-weight: 700;
+      }
+
+      .font-semibold {
+        font-family: 'Helvetica', 'Arial', sans-serif;
+        font-weight: 600;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade-in-up {
+        animation: fadeInUp 400ms ease-out forwards;
+      }
+
+      .transition-all-smooth {
+        transition: all 0.3s ease-in-out;
+      }
+
+      input:focus {
+        outline: 2px solid hsl(155, 12%, 52%);
+        outline-offset: 2px;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+    </style>
+
+    <!-- Tailwind CSS do CDN (como fallback/complemento) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="font-sans text-neutral-foreground min-h-screen flex flex-col gradient-bg">
+    <main class="flex-1 flex h-screen">
+      <!-- Seção Esquerda: Formulário -->
+      <div class="w-1/2 flex flex-col justify-start items-center px-12 py-8 overflow-y-auto">
+        
+        <div class="w-full max-w-xl">
+          <!-- Logo -->
+          <div class="mb-4 animate-fade-in-up flex justify-center">
+            <img src="logo.site.png" alt="Logo Desconecte-se" class="w-16 h-16 object-contain" />
+          </div>
+
+          <!-- Título principal - Centralizado -->
+          <div class="mb-4 animate-fade-in-up">
+            <h1 class="text-4xl md:text-5xl text-center" style="font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 700; color: #64c46f;">
+              DESCONECTE-SE
+            </h1>
+          </div>
+
+          <!-- Texto descritivo - Centralizado -->
+          <div class="mb-12 animate-fade-in-up">
+            <p class="text-sm md:text-base text-center" style="font-family: 'Helvetica', 'Arial', sans-serif; color: #666; line-height: 1.6;">
+              Promova o equilíbrio digital e cuide do seu bem-estar
+            </p>
+          </div>
+
+          <!-- Login Form -->
+          <div id="login-card" class="mb-6">
+            <form id="login-form" class="space-y-6">
+            <div>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                required
+                placeholder="E-mail"
+                class="w-full px-4 py-3 border border-gray-300 rounded-full text-neutral-foreground bg-gray-50 transition-all-smooth focus:border-primary focus:bg-white"
+              />
+            </div>
+
+            <div class="relative">
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                required
+                placeholder="Senha"
+                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-full text-neutral-foreground bg-gray-50 transition-all-smooth focus:border-primary focus:bg-white"
+              />
+              <button type="button" class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700" data-target="login-password" aria-label="Mostrar ou ocultar senha">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Mensagem de Erro -->
+            <div id="login-error-message" class="hidden text-left text-gray-500 text-sm">
+              <i class="bi bi-exclamation-circle mr-1"></i>
+              <span id="login-error-text"></span>
+            </div>
+
+            <button
+              type="submit"
+              style="background-color: #64c46f;"
+              class="w-full text-white font-normal text-base py-3 px-6 rounded-full transition-all-smooth hover:opacity-90"
+            >
+              Entrar
+            </button>
+
+            <div class="text-center text-sm text-secondary">
+              Não faz parte? 
+              <a href="#signup" class="transition-all-smooth hover:underline" style="font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 600; color: #64c46f;">
+                Crie uma conta
+              </a>
+            </div>
+          </form>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-card" class="mb-6 hidden">
+          <form id="signup-form" class="space-y-6">
+            <div>
+              <input
+                type="text"
+                id="signup-name"
+                name="name"
+                required
+                placeholder="Seu nome completo"
+                class="w-full px-4 py-3 border border-gray-300 rounded-full text-neutral-foreground bg-gray-50 transition-all-smooth focus:border-primary focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <input
+                type="email"
+                id="signup-email"
+                name="email"
+                required
+                placeholder="E-mail"
+                class="w-full px-4 py-3 border border-gray-300 rounded-full text-neutral-foreground bg-gray-50 transition-all-smooth focus:border-primary focus:bg-white"
+              />
+            </div>
+
+            <div class="relative">
+              <input
+                type="password"
+                id="signup-password"
+                name="password"
+                required
+                placeholder="Senha"
+                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-full text-neutral-foreground bg-gray-50 transition-all-smooth focus:border-primary focus:bg-white"
+              />
+              <button type="button" class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700" data-target="signup-password" aria-label="Mostrar ou ocultar senha">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="relative">
+              <input
+                type="password"
+                id="signup-confirm-password"
+                name="confirm-password"
+                required
+                placeholder="Confirmar senha"
+                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-full text-neutral-foreground bg-gray-50 transition-all-smooth focus:border-primary focus:bg-white"
+              />
+              <button type="button" class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700" data-target="signup-confirm-password" aria-label="Mostrar ou ocultar senha">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              style="background-color: #64c46f;"
+              class="w-full text-white font-normal text-base py-3 px-6 rounded-full transition-all-smooth hover:opacity-90"
+            >
+              Cadastrar
+            </button>
+
+            <div class="text-center">
+              <a href="#login" class="text-sm text-secondary transition-all-smooth hover:underline hover:text-primary">
+                Já tenho uma conta
+              </a>
+            </div>
+          </form>
+        </div>
+
+        </div>
+      </div>
+
+      <!-- Seção Direita: Carrossel -->
+      <div class="w-1/2 flex items-center justify-center px-8 py-8">
+        <div class="w-full max-w-lg rounded-2xl flex flex-col" style="aspect-ratio: 4/5; background: transparent;">
+          
+          <!-- Carrossel Container -->
+          <div class="flex-1 relative overflow-hidden rounded-2xl">
+            <div id="carousel-container" class="relative w-full h-full">
+              
+              <!-- Slides -->
+              <div class="carousel-slide absolute w-full h-full opacity-0 transition-opacity duration-500" data-title="Bem-vindo ao Desconecte-se!" data-subtitle="Aproveite melhor o seu tempo livre, longe das telas">
+                <img src="café.jpg" alt="Slide 1" class="w-full h-full object-cover rounded-2xl" />
+              </div>
+
+              <div class="carousel-slide absolute w-full h-full opacity-0 transition-opacity duration-500" data-title="Registre seus horários livres" data-subtitle="Informe quando você tem tempo disponível na semana">
+                <img src="lendo.index.jpg" alt="Slide 2" class="w-full h-full object-cover rounded-2xl" />
+              </div>
+
+              <div class="carousel-slide absolute w-full h-full opacity-0 transition-opacity duration-500" data-title="Receba sugestões personalizadas" data-subtitle="Atividades offline para relaxar, criar e socializar">
+                <img src="socializando.index.jpg" alt="Slide 3" class="w-full h-full object-cover rounded-2xl" />
+              </div>
+
+              <div class="carousel-slide absolute w-full h-full opacity-0 transition-opacity duration-500" data-title="Acompanhe seu progresso" data-subtitle="Alcance metas e celebre suas conquistas!">
+                <img src="natureza.index.jpg" alt="Slide 4" class="w-full h-full object-cover rounded-2xl" />
+              </div>
+
+              <!-- Setas de Navegação -->
+              <button id="carousel-prev" class="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white rounded-full shadow-lg hover:shadow-xl transition-all-smooth flex items-center justify-center" style="background-color: white; color: #64c46f;">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+              </button>
+
+              <button id="carousel-next" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white rounded-full shadow-lg hover:shadow-xl transition-all-smooth flex items-center justify-center" style="background-color: white; color: #64c46f;">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </button>
+
+              <!-- Indicadores de Página (dentro do carrossel) -->
+              <div class="absolute bottom-32 left-1/2 -translate-x-1/2 z-10 flex gap-2">
+                <button class="carousel-indicator w-3 h-3 rounded-full transition-all-smooth" style="background-color: #64c46f; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></button>
+                <button class="carousel-indicator w-3 h-3 rounded-full transition-all-smooth" style="background-color: rgba(100, 196, 111, 0.5);"></button>
+                <button class="carousel-indicator w-3 h-3 rounded-full transition-all-smooth" style="background-color: rgba(100, 196, 111, 0.5);"></button>
+                <button class="carousel-indicator w-3 h-3 rounded-full transition-all-smooth" style="background-color: rgba(100, 196, 111, 0.5);"></button>
+              </div>
+
+              <!-- Texto descritivo da imagem (título + subtítulo) -->
+              <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 w-full px-6">
+                <p id="carousel-title" class="text-base md:text-lg text-center font-bold" style="font-family: 'Helvetica', 'Arial', sans-serif; color: #64c46f;"></p>
+                <p id="carousel-subtitle" class="mt-1 text-sm md:text-base text-center" style="font-family: 'Helvetica', 'Arial', sans-serif; color: #333;"></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <script>
+      // CARROSSEL
+      let currentSlide = 0;
+      const slides = document.querySelectorAll('.carousel-slide');
+      const indicators = document.querySelectorAll('.carousel-indicator');
+      const totalSlides = slides.length;
+
+      function showSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.style.opacity = i === index ? '1' : '0';
+          slide.style.zIndex = i === index ? '10' : '0';
+        });
+
+        indicators.forEach((indicator, i) => {
+          if (i === index) {
+            indicator.style.backgroundColor = '#64c46f';
+            indicator.style.boxShadow = '0 2px 4px rgba(0,0,0,0.2)';
+          } else {
+            indicator.style.backgroundColor = 'rgba(100, 196, 111, 0.5)';
+            indicator.style.boxShadow = 'none';
+          }
+        });
+
+        // Atualizar título e subtítulo
+        const activeSlide = slides[index];
+        const title = activeSlide.getAttribute('data-title') || '';
+        const subtitle = activeSlide.getAttribute('data-subtitle') || '';
+        const titleEl = document.getElementById('carousel-title');
+        const subtitleEl = document.getElementById('carousel-subtitle');
+        if (titleEl) titleEl.textContent = title;
+        if (subtitleEl) subtitleEl.textContent = subtitle;
+      }
+
+      function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        showSlide(currentSlide);
+      }
+
+      function prevSlide() {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        showSlide(currentSlide);
+      }
+
+      document.getElementById('carousel-next').addEventListener('click', nextSlide);
+      document.getElementById('carousel-prev').addEventListener('click', prevSlide);
+
+      // Indicadores clicáveis
+      indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+          currentSlide = index;
+          showSlide(currentSlide);
+        });
+      });
+
+      setInterval(nextSlide, 5000);
+
+      // Iniciar o primeiro slide
+      showSlide(0);
+
+      (function setupPasswordToggles() {
+        const buttons = document.querySelectorAll('.toggle-password');
+        const eye = () => (
+          `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>`
+        );
+        const eyeOff = () => (
+          `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-6.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.83 21.83 0 0 1-3.06 4.38"/>
+            <path d="M1 1l22 22"/>
+          </svg>`
+        );
+
+        buttons.forEach(btn => {
+          // Mostrar senha enquanto pressiona
+          btn.addEventListener('mousedown', () => {
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            input.setAttribute('type', 'text');
+            btn.innerHTML = eyeOff();
+          });
+
+          // Esconder senha ao soltar
+          btn.addEventListener('mouseup', () => {
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            input.setAttribute('type', 'password');
+            btn.innerHTML = eye();
+          });
+
+          // Esconder senha se sair do botão enquanto pressionado
+          btn.addEventListener('mouseleave', () => {
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            input.setAttribute('type', 'password');
+            btn.innerHTML = eye();
+          });
+
+          // Suporte para dispositivos touch
+          btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            input.setAttribute('type', 'text');
+            btn.innerHTML = eyeOff();
+          });
+
+          btn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            input.setAttribute('type', 'password');
+            btn.innerHTML = eye();
+          });
+        });
+      })();
+      
+      const STORAGE_KEYS = {
+        USERS: 'desconecte_se_users',
+        CURRENT_USER: 'current_user_email'
+      };
+
+      const loginCard = document.getElementById('login-card');
+      const signupCard = document.getElementById('signup-card');
+      const loginForm = document.getElementById('login-form');
+      const signupForm = document.getElementById('signup-form');
+
+      function loadUsers() {
+        const users = localStorage.getItem(STORAGE_KEYS.USERS);
+        try {
+          return users ? JSON.parse(users) : [];
+        } catch (e) {
+          console.error('Erro ao carregar usuários:', e);
+          return [];
+        }
+      }
+
+      function saveUsers(users) {
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      }
+
+      function showLogin() {
+        loginCard.classList.remove('hidden');
+        signupCard.classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function showSignup() {
+        loginCard.classList.add('hidden');
+        signupCard.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function checkSession() {
+        const currentUserEmail = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+        if (currentUserEmail) {
+          console.log(`Usuário logado: ${currentUserEmail}`);
+          window.location.href = './dashboard.html';
+        } else {
+          handleHashChange();
+        }
+      }
+
+      function handleHashChange() {
+        const hash = window.location.hash;
+        if (hash === '#signup') {
+          showSignup();
+        } else {
+          showLogin();
+        }
+      }
+
+      window.addEventListener('hashchange', handleHashChange);
+
+      if (signupForm) {
+        signupForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          const name = document.getElementById('signup-name').value.trim();
+          const email = document.getElementById('signup-email').value.toLowerCase().trim();
+          const password = document.getElementById('signup-password').value;
+          const confirmPassword = document.getElementById('signup-confirm-password').value;
+
+          if (!name || !email || !password || !confirmPassword) {
+            alert('Por favor, preencha todos os campos.');
+            return;
+          }
+
+          if (password !== confirmPassword) {
+            alert('As senhas não coincidem. Por favor, tente novamente.');
+            return;
+          }
+
+          if (password.length < 6) {
+            alert('A senha deve ter pelo menos 6 caracteres.');
+            return;
+          }
+
+          const users = loadUsers();
+          const existingUser = users.find(user => user.email === email);
+
+          if (existingUser) {
+            alert('Ops! Este e-mail já está cadastrado. Tente novamente ou use outro e-mail.');
+            return;
+          }
+
+          const newUser = {
+            name: name,
+            email: email,
+            password: password
+          };
+          users.push(newUser);
+          saveUsers(users);
+
+          localStorage.setItem(STORAGE_KEYS.CURRENT_USER, email);
+          window.location.href = './dashboard.html';
+        });
+      }
+
+      if (loginForm) {
+        const loginErrorMessage = document.getElementById('login-error-message');
+        const loginErrorText = document.getElementById('login-error-text');
+        const loginEmailInput = document.getElementById('login-email');
+        const loginPasswordInput = document.getElementById('login-password');
+
+        // Esconder mensagem de erro ao clicar nos inputs
+        function hideLoginError() {
+          if (loginErrorMessage) {
+            loginErrorMessage.classList.add('hidden');
+          }
+        }
+
+        if (loginEmailInput) loginEmailInput.addEventListener('click', hideLoginError);
+        if (loginPasswordInput) loginPasswordInput.addEventListener('click', hideLoginError);
+
+        // Função para mostrar erro
+        function showLoginError(message) {
+          if (loginErrorText && loginErrorMessage) {
+            loginErrorText.textContent = message;
+            loginErrorMessage.classList.remove('hidden');
+          }
+        }
+
+        loginForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          const email = loginEmailInput.value.toLowerCase().trim();
+          const password = loginPasswordInput.value;
+
+          if (!email || !password) {
+            showLoginError('Por favor, preencha todos os campos.');
+            return;
+          }
+
+          const users = loadUsers();
+          const user = users.find(u => u.email === email);
+
+          if (!user) {
+            showLoginError('Informações de login não foram encontradas!');
+            return;
+          }
+
+          if (user.password !== password) {
+            showLoginError('Suas informações de login estão incorretas!');
+            return;
+          }
+
+          // Login bem-sucedido
+          localStorage.setItem(STORAGE_KEYS.CURRENT_USER, email);
+          window.location.href = './dashboard.html';
+        });
+      }
+
+      checkSession();
+    </script>
+  </body>
+</html>

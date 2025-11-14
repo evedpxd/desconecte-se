@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Página Inicial | Desconecte-se</title>
+    <meta name="description" content="Acompanhe seu progresso de desconexão digital e compartilhe suas atividades." />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        // getUserAvatar (PERFIS FAKES DE USUARIOS)
+        const USER_PROFILE_PHOTOS = {
+            'mariana.saraiva@email.com': 'mariana.jpeg',
+            'yohan.costa@email.com': 'yohan.jpeg',
+            'clara.ferreira@email.com': 'clara.jpeg',
+            'rafael.melquiades@email.com': 'rafael.jpeg',
+            'elena.silva@email.com': 'elena.jpeg'
+        };
+
+        function getUserAvatar(email, name, size = 'w-10 h-10') {
+            const photoPath = USER_PROFILE_PHOTOS[email];
+            if (photoPath && photoPath.trim() !== '') {
+                return `<img src="${photoPath}" alt="${name}" class="${size} rounded-full object-cover" />`;
+            } else {
+                const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+                return `<div class="${size} rounded-full bg-gradient-to-br from-[#64c46f] to-[#64c46f] flex items-center justify-center text-white font-bold text-xs">${initials}</div>`;
+            }
+        }
+        
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#64c46f', 
+                        'secondary': '#6b7280', 
+                        'hero-text': '#1f2937', 
+                        'neutral': '#f9fafb', 
+                        'neutral-foreground': '#374151', 
+                        'primary-foreground': '#ffffff', 
+                        'secondary-foreground': '#1f2937', 
+                        'primary-lightest': '#e6f7f2', 
+                        'primary-light': '#b3e6d8', 
+                    },
+                    fontFamily: {
+                        'sans': ['Helvetica', 'Arial', 'sans-serif'],
+                        'heading': ['Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'default': '12px',
+                    },
+                    transitionProperty: {
+                        'all-smooth': 'all 0.2s ease-in-out',
+                    }
+                }
+            }
+        }
+
+        console.log('Teste Mariana:', getUserAvatar('mariana.saraiva@email.com', 'Mariana Saraiva'));
+        console.log('Teste Yohan:', getUserAvatar('yohan.costa@email.com', 'Yohan Costa'));
+    </script>
+    
+    <style>
+        /* IMPORT DE ÍCONES */
+        /* 1. ÍCONES (IMPORTANTE!) */
+    @import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css");
+
+    /* Fonte padrão global */
+    html, body, button, input, textarea, select { font-family: 'Helvetica', 'Arial', sans-serif; }
+
+        /* ESTILOS DE NAVEGAÇÃO E MODAL */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #4b5563;
+            transition: all 0.2s ease;
+        }
+        .sidebar-link:hover {
+            background-color: #f3f4f6;
+            color: #64c46f;
+        }
+        .sidebar-link.active {
+            background-color: #f3f4f6;
+            color: #64c46f;
+            font-weight: 600;
+            border-left: 3px solid #64c46f;
+            padding-left: 13px;
+        }
+        .sidebar-link i {
+            font-size: 1.25rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.hidden {
+            display: none !important;
+        }
+        .modal-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+        .modal-content {
+            background-color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+            width: 90%;
+            max-width: 500px;
+            z-index: 101; 
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+
+        /* Estilo para a sobreposição de sidebar (mobile) */
+        #sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 55; 
+            transition: opacity 0.3s ease;
+        }
+
+        /* Classes responsivas - MOBILE-FIRST */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 256px; 
+            background-color: #ffffff; 
+            z-index: 60;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        #sidebar.open {
+            transform: translateX(0);
+        }
+
+        /* Desktop (md: breakpoint) */
+        @media (min-width: 768px) {
+            #sidebar {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                height: calc(100vh - 80px); 
+                transform: translateX(0); 
+                box-shadow: none;
+                width: 280px; 
+                flex-shrink: 0; 
+                border-right: 1px solid #e5e7eb; 
+                overflow-y: auto;
+                z-index: 30;
+            }
+            #sidebar-overlay {
+                display: none; 
+            }
+
+            .dashboard-container {
+                 display: flex;
+                 flex-direction: row;
+                 margin: 0;
+                 padding: 0;
+            }
+
+            .main-content {
+                flex-grow: 1;
+                margin-left: 280px;
+                padding: 24px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                min-height: calc(100vh - 65px);
+            }
+
+            .main-content > section {
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+            .sidebar-right {
+                 display: none; 
+            }
+
+            #menu-toggle-btn {
+                display: none;
+            }
+        }
+
+        /* Classe de ocultar/mostrar página (CRÍTICO!) */
+        .hidden-page {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Garantir que sections não se sobreponham */
+        .main-content > section {
+            position: relative !important;
+            z-index: 1 !important;
+        }
+
+        /* Cores customizadas para sugestões da comunidade */
+        .community-suggestion {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            background-color: #f9fafb; 
+            border-bottom: 1px solid #e5e7eb; 
+            border-radius: 8px;
+        }
+        .community-suggestion:last-child {
+            border-bottom: none;
+        }
+        .community-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 13px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    
+    <link rel="stylesheet" href="globals.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+</head>
+
+<body class="bg-neutral font-sans text-neutral-foreground min-h-screen">
+
+    <div id="sidebar-overlay" class="opacity-0 hidden"></div>
+    
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="flex items-center justify-between px-6 py-4">
+            
+            <button id="menu-toggle-btn" class="md:hidden text-2xl text-secondary-foreground hover:text-primary transition-colors-smooth mr-4">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <img src="logo.site.png"
+                    class="w-8 h-8 object-contain" />
+                <h1 class="text-lg font-heading font-bold text-[#64c46f]">
+                    Desconecte-se
+                </h1>
+            </div>
+
+            <div class="h-8 w-px bg-gray-200 hidden md:block"></div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Sino de Notificações -->
+                <div class="relative">
+                    <button id="notifications-btn" class="relative p-2 rounded-lg hover:bg-gray-100 transition-all-smooth">
+                        <i class="bi bi-bell-fill text-2xl text-secondary-foreground"></i>
+                        <span id="notification-badge" class="absolute top-1 right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">5</span>
+                    </button>
+                    
+                    <!-- Dropdown de Notificações -->
+                    <div id="notifications-dropdown" class="hidden absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 max-h-96 overflow-y-auto z-50">
+                        <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                            <h3 class="font-bold text-secondary-foreground">Notificações</h3>
+                            <button id="mark-all-read" class="text-xs text-primary hover:text-[#64c46f]">Marcar todas como lidas</button>
+                        </div>
+                        <div id="notifications-list">
+                            <!-- Notificações serão inseridas aqui pelo JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="profile-btn"
+                    class="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-gray-50 transition-all-smooth">
+                    <div id="header-profile-img" class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-200 border-2 border-primary overflow-hidden flex-shrink-0">
+                        <i class="bi bi-person-fill text-gray-500 text-2xl"></i>
+                    </div>
+                    <div class="text-left hidden md:block">
+                        <p class="text-sm font-semibold text-[#64c46f]" id="header-name">Usuário</p>
+                        <p class="text-xs text-secondary">Ver perfil</p>
+                </div>
+            </button>
+        </div>
+    </header>
+
+    <main class="dashboard-main flex">
+        
+        <nav id="sidebar" class="md:h-full md:pt-6 bg-white border-r border-gray-200">
+            <div class="flex flex-col space-y-2">
+                
+                <a href="#" id="nav-home" class="sidebar-link active" data-page="home">
+                    <i class="bi bi-house-door-fill"></i>
+                    <span>Página Inicial</span>
+                </a>
+
+                <a href="#" id="nav-planejamento" class="sidebar-link" data-page="planejamento">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Planejamento Semanal</span>
+                </a>
+
+                <a href="#" id="nav-metas" class="sidebar-link" data-page="metas">
+                    <i class="bi bi-heart-pulse"></i>
+                    <span>Equilíbrio Digital</span>
+                </a>
+
+                <div class="border-t border-gray-200 my-4"></div>
+
+                <a href="#" id="nav-sugestoes" class="sidebar-link" data-page="sugestoes">
+                    <i class="bi bi-lightbulb-fill"></i>
+                    <span>Sugestões</span>
+                </a>
+
+                <div class="border-t border-gray-200 my-4"></div>
+
+                <a href="#" id="nav-perfil" class="sidebar-link" data-page="perfil">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Perfil</span>
+                </a>
+
+            </div>
+            <button id="close-sidebar-btn" class="absolute top-4 right-4 text-2xl text-secondary-foreground hover:text-red-500 transition-colors-smooth md:hidden">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </nav>
+         <div class="dashboard-container flex-1 flex flex-col md:flex-row">
+
+            <div class="main-content flex-1">
+                
+                <section id="home-page" class="max-w-2xl mx-auto hidden-page">
+                    
+                    <!-- Caixa de Criação de Post -->
+                    <div class="bg-white rounded-lg shadow-md border border-gray-200 p-4 mb-6">
+                        <div class="flex gap-3">
+                            <div id="feed-user-avatar" class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+                                <i class="bi bi-person-fill text-gray-400 text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <textarea 
+                                    id="feed-post-text" 
+                                    rows="3" 
+                                    placeholder="Publique sua primeira atividade" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-neutral-foreground focus:border-primary focus:bg-white resize-none"
+                                ></textarea>
+                                
+                                <div class="mt-3 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <input type="file" id="feed-post-image" accept="image/*" class="hidden" />
+                                        <button type="button" id="feed-upload-btn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary hover:bg-[#64c46f] hover:text-white rounded-lg transition-all">
+                                            <i class="bi bi-image text-lg"></i>
+                                            <span>Adicionar foto</span>
+                                        </button>
+                                        <button type="button" id="feed-activity-btn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary hover:bg-[#64c46f] hover:text-white rounded-lg transition-all">
+                                            <i class="bi bi-check-circle text-lg"></i>
+                                            <span>Adicionar atividade</span>
+                                        </button>
+                                    </div>
+                                    <button 
+                                        id="feed-publish-btn" 
+                                        disabled
+                                        class="px-6 py-2 bg-gray-300 text-white font-semibold rounded-lg cursor-not-allowed"
+                                    >
+                                        Publicar
+                                    </button>
+                                </div>
+                                
+                                <!-- Seletor de atividades concluídas -->
+                                <div id="feed-activity-selector" class="mt-3 hidden">
+                                    <div class="bg-white border-2 rounded-lg p-3" style="border-color: #64c46f33;">
+                                        <h4 class="text-sm font-semibold text-gray-700 mb-2">Escolha uma atividade que você completou:</h4>
+                                        <div id="feed-completed-activities-list" class="space-y-2 max-h-48 overflow-y-auto">
+                                            <!-- Atividades serão inseridas aqui -->
+                                        </div>
+                                        <button type="button" id="feed-cancel-activity" class="mt-2 text-xs text-gray-500 hover:text-gray-700">
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Atividade selecionada -->
+                                <div id="feed-selected-activity" class="mt-3 hidden">
+                                    <div class="bg-[#64c46f] border border-[#64c46f] rounded-lg p-3 flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <i class="bi bi-check-circle-fill text-[#64c46f]"></i>
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-800" id="feed-selected-activity-name"></p>
+                                                <p class="text-xs text-gray-600" id="feed-selected-activity-duration"></p>
+                                            </div>
+                                        </div>
+                                        <button type="button" id="feed-remove-activity" class="text-red-500 hover:text-red-700">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Preview da imagem -->
+                                <div id="feed-image-preview" class="mt-3 hidden">
+                                    <div class="relative">
+                                        <img src="" alt="Preview" class="w-full h-48 object-cover rounded-lg" />
+                                        <button type="button" id="feed-remove-image" class="absolute top-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-red-600">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feed de Publicações -->
+                    <div id="feed-container" class="space-y-6">
+                        <!-- Posts dos usuários fictícios -->
+                        <div class="feed-post bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden" data-post-id="post-1">
+                            <div class="p-4 flex items-center gap-3">
+                                <script>document.write(getUserAvatar('mariana.saraiva@email.com', 'Mariana Saraiva'));</script>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900">Mariana Saraiva</p>
+                                    <p class="text-sm text-gray-500">Atividade concluída: <span class="activity-link text-primary font-medium cursor-pointer hover:underline" data-activity-name="Caminhada no parque" data-activity-duration="60" data-activity-category="esporte">Caminhada no parque</span></p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-3"><p class="text-gray-800">Hoje tirei uma hora pra caminhada, foi ótimo!</p></div>
+                            <img src="correndo.jpg.jpeg" alt="Post" class="w-full" style="max-height: 600px; object-fit: cover;" />
+                            <div class="p-4">
+                                <div class="flex items-center gap-4 mb-3">
+                                    <button class="like-btn flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors" data-post-id="post-1">
+                                        <i class="bi bi-heart text-xl"></i>
+                                        <span class="like-count font-medium">24</span>
+                                    </button>
+                                    <button class="comment-toggle flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
+                                        <i class="bi bi-chat text-xl"></i>
+                                        <span class="comment-count font-medium">2</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Seção de Comentários -->
+                                <div class="comments-section hidden">
+                                    <div class="space-y-3 mb-3 comments-list">
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('yohan.costa@email.com', 'Yohan Costa', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Yohan Costa</p>
+                                                <p class="text-sm text-gray-700">Que inspiração! Vou começar a caminhar também 🏃</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('clara.ferreira@email.com', 'Clara Ferreira', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Clara Ferreira</p>
+                                                <p class="text-sm text-gray-700">Perfeito! Movimento é tudo ❤️</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="text" placeholder="Adicione um comentário..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-primary comment-input" />
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-[#64c46f] comment-submit">
+                                            Enviar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feed-post bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden" data-post-id="post-2">
+                            <div class="p-4 flex items-center gap-3">
+                                <script>document.write(getUserAvatar('yohan.costa@email.com', 'Yohan Costa'));</script>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900">Yohan Costa</p>
+                                    <p class="text-sm text-gray-500">Atividade concluída: <span class="activity-link text-primary font-medium cursor-pointer hover:underline" data-activity-name="Passeio com animal de estimação" data-activity-duration="30" data-activity-category="natureza">Passeio com animal de estimação</span></p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-3"><p class="text-gray-800">Levando Spike para um passeio, o dia está bonito e agradável!</p></div>
+                            <img src="cachorro.jpg.jpeg" alt="Post" class="w-full" style="max-height: 600px; object-fit: cover;" />
+                            <div class="p-4">
+                                <div class="flex items-center gap-4 mb-3">
+                                    <button class="like-btn flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors" data-post-id="post-2">
+                                        <i class="bi bi-heart text-xl"></i>
+                                        <span class="like-count font-medium">18</span>
+                                    </button>
+                                    <button class="comment-toggle flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
+                                        <i class="bi bi-chat text-xl"></i>
+                                        <span class="comment-count font-medium">1</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Seção de Comentários -->
+                                <div class="comments-section hidden">
+                                    <div class="space-y-3 mb-3 comments-list">
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('rafael.melquiades@email.com', 'Rafael Melquiades', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Rafael Melquiades</p>
+                                                <p class="text-sm text-gray-700">Spike é muito fofo! 🐕</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="text" placeholder="Adicione um comentário..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-primary comment-input" />
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-green-700 comment-submit">
+                                            Enviar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feed-post bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden" data-post-id="post-3">
+                            <div class="p-4 flex items-center gap-3">
+                                <script>document.write(getUserAvatar('clara.ferreira@email.com', 'Clara Ferreira'));</script>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900">Clara Ferreira</p>
+                                    <p class="text-sm text-gray-500">Atividade concluída: <span class="activity-link text-primary font-medium cursor-pointer hover:underline" data-activity-name="Alongamento matinal" data-activity-duration="20" data-activity-category="mindfulness">Alongamento matinal</span></p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-3"><p class="text-gray-800">20 minutinhos de yoga fazem diferença sim!</p></div>
+                            <img src="yoga.jpg.jpeg" alt="Post" class="w-full" style="max-height: 600px; object-fit: cover;" />
+                            <div class="p-4">
+                                <div class="flex items-center gap-4 mb-3">
+                                    <button class="like-btn flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors" data-post-id="post-3">
+                                        <i class="bi bi-heart text-xl"></i>
+                                        <span class="like-count font-medium">31</span>
+                                    </button>
+                                    <button class="comment-toggle flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
+                                        <i class="bi bi-chat text-xl"></i>
+                                        <span class="comment-count font-medium">3</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Seção de Comentários -->
+                                <div class="comments-section hidden">
+                                    <div class="space-y-3 mb-3 comments-list">
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('mariana.saraiva@email.com', 'Mariana Saraiva', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Mariana Saraiva</p>
+                                                <p class="text-sm text-gray-700">Que boa prática! Yoga mudou minha vida também 🧘‍♀️</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('elena.silva@email.com', 'Elena Silva', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Elena Silva</p>
+                                                <p class="text-sm text-gray-700">Inspirador! Vou tentar fazer pela manhã também</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('yohan.costa@email.com', 'Yohan Costa', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Yohan Costa</p>
+                                                <p class="text-sm text-gray-700">Verdade! Mesmo poucos minutos fazem toda diferença 💪</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="text" placeholder="Adicione um comentário..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-primary comment-input" />
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-green-700 comment-submit">
+                                            Enviar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feed-post bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden" data-post-id="post-4">
+                            <div class="p-4 flex items-center gap-3">
+                                <script>document.write(getUserAvatar('rafael.melquiades@email.com', 'Rafael Melquiades'));</script>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900">Rafael Melquiades</p>
+                                    <p class="text-sm text-gray-500">Atividade concluída: <span class="activity-link text-primary font-medium cursor-pointer hover:underline" data-activity-name="Escrever sobre sentimentos cotidianos" data-activity-duration="30" data-activity-category="criatividade">Escrever sobre sentimentos cotidianos</span></p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-3"><p class="text-gray-800">Nunca imaginei que escrever o que penso ajudaria a clarear minha mente e aliviar o estresse.</p></div>
+                            <img src="escrever.jpg.jpeg" alt="Post" class="w-full" style="max-height: 600px; object-fit: cover;" />
+                            <div class="p-4">
+                                <div class="flex items-center gap-4 mb-3">
+                                    <button class="like-btn flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors" data-post-id="post-4">
+                                        <i class="bi bi-heart text-xl"></i>
+                                        <span class="like-count font-medium">15</span>
+                                    </button>
+                                    <button class="comment-toggle flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
+                                        <i class="bi bi-chat text-xl"></i>
+                                        <span class="comment-count font-medium">2</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Seção de Comentários -->
+                                <div class="comments-section hidden">
+                                    <div class="space-y-3 mb-3 comments-list">
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('elena.silva@email.com', 'Elena Silva', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Elena Silva</p>
+                                                <p class="text-sm text-gray-700">Excelente forma de se expressar! A escrita também me ajuda muito ✍️</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('clara.ferreira@email.com', 'Clara Ferreira', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Clara Ferreira</p>
+                                                <p class="text-sm text-gray-700">Que legal! Vou começar a praticar isso também 📝</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="text" placeholder="Adicione um comentário..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-primary comment-input" />
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-green-700 comment-submit">
+                                            Enviar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feed-post bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden" data-post-id="post-5">
+                            <div class="p-4 flex items-center gap-3">
+                                <script>document.write(getUserAvatar('elena.silva@email.com', 'Elena Silva'));</script>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900">Elena Silva</p>
+                                    <p class="text-sm text-gray-500">Atividade concluída: <span class="activity-link text-primary font-medium cursor-pointer hover:underline" data-activity-name="Fazer seu bolo preferido" data-activity-duration="60" data-activity-category="criatividade">Fazer seu bolo preferido</span></p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-3"><p class="text-gray-800">Fazer bolos se tornou um hobby terapêutico para mim.</p></div>
+                            <img src="cozinhando.jpg.jpeg" alt="Post" class="w-full" style="max-height: 600px; object-fit: cover;" />
+                            <div class="p-4">
+                                <div class="flex items-center gap-4 mb-3">
+                                    <button class="like-btn flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors" data-post-id="post-5">
+                                        <i class="bi bi-heart text-xl"></i>
+                                        <span class="like-count font-medium">27</span>
+                                    </button>
+                                    <button class="comment-toggle flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
+                                        <i class="bi bi-chat text-xl"></i>
+                                        <span class="comment-count font-medium">1</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Seção de Comentários -->
+                                <div class="comments-section hidden">
+                                    <div class="space-y-3 mb-3 comments-list">
+                                        <div class="flex gap-2 items-start fake-comment">
+                                            <script>document.write(getUserAvatar('yohan.costa@email.com', 'Yohan Costa', 'w-8 h-8'));</script>
+                                            <div class="flex-1 bg-gray-50 rounded-lg p-2">
+                                                <p class="font-semibold text-sm text-gray-900">Yohan Costa</p>
+                                                <p class="text-sm text-gray-700">Adorei! Cozinhar é realmente terapêutico 🍰</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="text" placeholder="Adicione um comentário..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-primary comment-input" />
+                                        <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-green-700 comment-submit">
+                                            Enviar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- NOVA PÁGINA: Planejamento Semanal -->
+                <section id="planejamento-page" class="hidden-page">
+                    <div class="space-y-6">
+                        <!-- SEÇÃO DE PLANEJAMENTO SEMANAL -->
+                        <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+                            <p class="text-sm text-secondary mb-4">Defina seus horários livres e receba sugestões de atividades compatíveis com seu tempo disponível.</p>
+
+                            <!-- Parte 1: Definir Dias e Horários Livres -->
+                            <div class="mb-6">
+                                <h4 class="text-md font-semibold text-secondary-foreground mb-3">Seus Horários Livres</h4>
+                                
+                                <form id="free-time-form" class="space-y-3">
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-secondary mb-1">Dia da Semana</label>
+                                            <select id="day-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:border-primary focus:bg-white">
+                                                <option value="">Selecione...</option>
+                                                <option value="segunda">Segunda-feira</option>
+                                                <option value="terca">Terça-feira</option>
+                                                <option value="quarta">Quarta-feira</option>
+                                                <option value="quinta">Quinta-feira</option>
+                                                <option value="sexta">Sexta-feira</option>
+                                                <option value="sabado">Sábado</option>
+                                                <option value="domingo">Domingo</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-secondary mb-1">Horário Início</label>
+                                            <input type="time" id="start-time" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:border-primary focus:bg-white" />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-secondary mb-1">Horário Fim</label>
+                                            <input type="time" id="end-time" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:border-primary focus:bg-white" />
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="w-full md:w-auto px-6 py-2 bg-primary text-white rounded-lg hover:bg-[#64c46f] transition-all font-medium text-sm">
+                                        <i class="bi bi-plus-circle mr-1"></i>Adicionar Horário
+                                    </button>
+                                </form>
+
+                                <!-- Lista de Horários Adicionados -->
+                                <div id="free-times-list" class="mt-4 space-y-2">
+                                    <!-- Horários serão inseridos aqui -->
+                                </div>
+                            </div>
+
+                            <!-- Parte 2: Sugestões de Atividades -->
+                            <div class="mb-6 border-t pt-4">
+                                <h4 class="text-md font-semibold text-secondary-foreground mb-3">
+                                    <i class="bi bi-lightbulb mr-2"></i>Sugestões de Atividades
+                                </h4>
+                                <div id="activity-suggestions" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <!-- Sugestões serão geradas aqui -->
+                                </div>
+                                <div id="no-suggestions" class="text-center py-6 text-sm text-secondary">
+                                    <i class="bi bi-info-circle text-2xl mb-2"></i>
+                                    <p>Adicione seus horários livres para receber sugestões personalizadas.</p>
+                                </div>
+                            </div>
+
+                            <!-- Parte 3: Atividades Planejadas -->
+                            <div class="border-t pt-4">
+                                <h4 class="text-md font-semibold text-secondary-foreground mb-3">
+                                    <i class="bi bi-list-check mr-2"></i>Atividades Planejadas
+                                </h4>
+                                
+                                <!-- Barra de Progresso Semanal -->
+                                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-sm font-medium text-gray-700">Progresso da Semana</span>
+                                        <span id="weekly-progress-text" class="text-sm font-bold text-primary">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-3">
+                                        <div id="weekly-progress-bar" class="bg-primary h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2">
+                                        <span id="completed-count">0</span> de <span id="total-count">0</span> atividades concluídas
+                                    </p>
+                                </div>
+
+                                <!-- Lista de Atividades Planejadas -->
+                                <div id="planned-activities-list" class="space-y-3">
+                                    <!-- Atividades serão inseridas aqui -->
+                                </div>
+                                
+                                <div id="no-activities" class="text-center py-6 text-sm text-secondary">
+                                    <i class="bi bi-inbox text-2xl mb-2"></i>
+                                    <p>Nenhuma atividade planejada ainda.</p>
+                                    <p class="text-xs mt-1">Adicione atividades das sugestões acima!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                
+                <section id="metas-page" class="hidden-page">
+
+                    <!-- Introdução -->
+                    <div class="bg-white rounded-default p-6 mb-6 border-2" style="border-color: #64c46f20;">
+                        <p class="text-secondary text-center text-base leading-relaxed">
+                            Aqui você encontra orientações simples para relaxar, reduzir o uso de telas e reconectar-se com o momento presente.
+                        </p>
+                    </div>
+
+                    <!-- Conteúdo Principal -->
+                    <div id="equilibrio-main-content" class="space-y-6">
+                        
+                        <!-- Pergunta Interativa -->
+                        <div class="bg-white rounded-default p-8 shadow-md border border-gray-200">
+                            <h3 class="text-xl font-bold text-center text-secondary-foreground mb-6">
+                                Como você está se sentindo hoje?
+                            </h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                                <button data-feeling="ansioso" class="feeling-btn bg-white border-2 rounded-default p-6 transition-all hover:shadow-lg hover:scale-105" style="border-color: #64c46f33;">
+                                    <div class="text-4xl mb-3">😰</div>
+                                    <div class="font-semibold text-secondary-foreground">Ansioso(a)</div>
+                                </button>
+                                
+                                <button data-feeling="estressado" class="feeling-btn bg-white border-2 rounded-default p-6 transition-all hover:shadow-lg hover:scale-105" style="border-color: #64c46f33;">
+                                    <div class="text-4xl mb-3">😤</div>
+                                    <div class="font-semibold text-secondary-foreground">Estressado(a)</div>
+                                </button>
+                                
+                                <button data-feeling="distraido" class="feeling-btn bg-white border-2 rounded-default p-6 transition-all hover:shadow-lg hover:scale-105" style="border-color: #64c46f33;">
+                                    <div class="text-4xl mb-3">🤯</div>
+                                    <div class="font-semibold text-secondary-foreground">Distraído(a)</div>
+                                </button>
+                                
+                                <button data-feeling="cansado" class="feeling-btn bg-white border-2 rounded-default p-6 transition-all hover:shadow-lg hover:scale-105" style="border-color: #64c46f33;">
+                                    <div class="text-4xl mb-3">😴</div>
+                                    <div class="font-semibold text-secondary-foreground">Cansado(a)</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Cards de Categorias -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- Card 1: Ansiedade -->
+                            <div data-category="ansioso" class="category-card bg-white rounded-default p-6 shadow-md border-2 hover:shadow-xl transition-all cursor-pointer hover:scale-105" style="border-color: #64c46f33;">
+                                <div class="flex items-start space-x-4">
+                                    <div class="text-4xl">🧠</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-2">Para quem se sente ansioso(a)</h4>
+                                        <p class="text-sm text-secondary leading-relaxed">Técnicas de respiração e práticas para acalmar a mente</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Uso excessivo de celular -->
+                            <div data-category="distraido" class="category-card bg-white rounded-default p-6 shadow-md border-2 hover:shadow-xl transition-all cursor-pointer hover:scale-105" style="border-color: #64c46f33;">
+                                <div class="flex items-start space-x-4">
+                                    <div class="text-4xl">📱</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-2">Para quem passa muito tempo no celular</h4>
+                                        <p class="text-sm text-secondary leading-relaxed">Dicas práticas para reduzir o tempo de tela e recuperar o foco</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Relaxar antes de dormir -->
+                            <div data-category="cansado" class="category-card bg-white rounded-default p-6 shadow-md border-2 hover:shadow-xl transition-all cursor-pointer hover:scale-105" style="border-color: #64c46f33;">
+                                <div class="flex items-start space-x-4">
+                                    <div class="text-4xl">🌙</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-2">Para quem quer relaxar antes de dormir</h4>
+                                        <p class="text-sm text-secondary leading-relaxed">Rituais noturnos para melhorar a qualidade do sono</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Ficar offline -->
+                            <div data-category="estressado" class="category-card bg-white rounded-default p-6 shadow-md border-2 hover:shadow-xl transition-all cursor-pointer hover:scale-105" style="border-color: #64c46f33;">
+                                <div class="flex items-start space-x-4">
+                                    <div class="text-4xl">🧘</div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-2">Para quem quer aprender a ficar offline um pouco por dia</h4>
+                                        <p class="text-sm text-secondary leading-relaxed">Exercícios para criar pausas conscientes da tecnologia</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Sub-seções (inicialmente ocultas) -->
+                    <div id="equilibrio-subsections" class="hidden space-y-6">
+                        
+                        <!-- Botão Voltar -->
+                        <button id="equilibrio-back-btn" class="flex items-center text-primary hover:text-[#64c46f] font-semibold transition-colors mb-4">
+                            <i class="bi bi-arrow-left mr-2"></i> Voltar
+                        </button>
+
+                        <!-- Sub-seção: Ansioso -->
+                        <div id="subsection-ansioso" class="subsection hidden">
+                            <div class="bg-white rounded-default p-8 shadow-lg border-2" style="border-color: #64c46f33;">
+                                <div class="text-center mb-6">
+                                    <div class="text-5xl mb-4">🧠</div>
+                                    <h3 class="text-2xl font-bold text-secondary-foreground mb-3">Para quem se sente ansioso(a)</h3>
+                                    <p class="text-secondary text-lg leading-relaxed italic">
+                                        "A ansiedade é uma reação natural. Desconectar por alguns minutos e respirar pode trazer clareza e leveza."
+                                    </p>
+                                </div>
+
+                                <div class="space-y-6 max-w-3xl mx-auto">
+                                    
+                                    <!-- Dica 1 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                                            Respiração 4-7-8
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">Uma técnica simples para acalmar o sistema nervoso rapidamente.</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-check-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Inspire pelo nariz contando até 4</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-check-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Segure a respiração contando até 7</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-check-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Expire pela boca contando até 8</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-check-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Repita o ciclo 4 vezes</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Dica 2 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                                            Caminhada Consciente
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Caminhe por 10 minutos sem o celular. Preste atenção nos sons ao seu redor, na temperatura do ar, nas sensações do corpo. Observe sem julgar. Esta prática traz você de volta ao momento presente e reduz a ansiedade.</p>
+                                    </div>
+
+                                    <!-- Dica 3 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+                                            Técnica do 5-4-3-2-1
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">Use seus sentidos para se conectar com o presente:</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-eye-fill text-primary mr-2 mt-1"></i>
+                                                <span>Identifique <strong>5 coisas</strong> que você pode ver</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-hand-index-fill text-primary mr-2 mt-1"></i>
+                                                <span>Identifique <strong>4 coisas</strong> que você pode tocar</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-music-note-beamed text-primary mr-2 mt-1"></i>
+                                                <span>Identifique <strong>3 sons</strong> que você pode ouvir</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-cloud-fog2-fill text-primary mr-2 mt-1"></i>
+                                                <span>Identifique <strong>2 cheiros</strong> que você pode sentir</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-cup-hot-fill text-primary mr-2 mt-1"></i>
+                                                <span>Identifique <strong>1 sabor</strong> na sua boca</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Dica 4 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
+                                            Diário de Gratidão
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Ao final do dia, escreva em um caderno ou papel três coisas boas que aconteceram. Podem ser pequenas: um café gostoso, uma conversa agradável, um momento de paz. Essa prática treina o cérebro a focar no positivo.</p>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-seção: Distraído (Celular) -->
+                        <div id="subsection-distraido" class="subsection hidden">
+                            <div class="bg-white rounded-default p-8 shadow-lg border-2" style="border-color: #64c46f33;">
+                                <div class="text-center mb-6">
+                                    <div class="text-5xl mb-4">📱</div>
+                                    <h3 class="text-2xl font-bold text-secondary-foreground mb-3">Para quem passa muito tempo no celular</h3>
+                                    <p class="text-secondary text-lg leading-relaxed italic">
+                                        "O celular é uma ferramenta incrível, mas o controle consciente do seu uso transforma sua relação com o tempo e a atenção."
+                                    </p>
+                                </div>
+
+                                <div class="space-y-6 max-w-3xl mx-auto">
+                                    
+                                    <!-- Dica 1 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                                            Desafio de 1 hora sem tela
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Escolha um momento do dia e passe uma hora completamente desconectado. Deixe o celular em outro cômodo. Use esse tempo para ler, conversar, caminhar, cozinhar ou apenas observar. Comece com 30 minutos se preferir.</p>
+                                    </div>
+
+                                    <!-- Dica 2 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                                            Modo Avião nas Refeições
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Durante o café da manhã, almoço e jantar, coloque o celular no modo avião ou deixe-o longe da mesa. Saboreie a comida com atenção. Você vai perceber sabores que antes passavam despercebidos e se sentirá mais satisfeito.</p>
+                                    </div>
+
+                                    <!-- Dica 3 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+                                            Crie Zonas Livres de Celular
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">Estabeleça ambientes onde o celular não entra:</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-house-door-fill text-primary mr-2 mt-1"></i>
+                                                <span><strong>Quarto:</strong> não leve o celular para a cama</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-egg-fried text-primary mr-2 mt-1"></i>
+                                                <span><strong>Mesa de jantar:</strong> momento de conexão real</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-book-fill text-primary mr-2 mt-1"></i>
+                                                <span><strong>Cantinho de leitura:</strong> preserve o espaço de concentração</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Dica 4 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
+                                            Desative Notificações Não Essenciais
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Vá nas configurações e desative notificações de redes sociais, jogos e apps que não são urgentes. Mantenha apenas mensagens e ligações importantes. Você vai se surpreender com a sensação de liberdade e foco que isso traz.</p>
+                                    </div>
+
+                                    <!-- Dica 5 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">5</span>
+                                            Atividade Substituta
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Sempre que sentir vontade de pegar o celular sem motivo, faça outra coisa: beba um copo d'água, alongue-se por 1 minuto, olhe pela janela. Com o tempo, você quebra o hábito automático de checagem constante.</p>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-seção: Cansado (Sono) -->
+                        <div id="subsection-cansado" class="subsection hidden">
+                            <div class="bg-white rounded-default p-8 shadow-lg border-2" style="border-color: #64c46f33;">
+                                <div class="text-center mb-6">
+                                    <div class="text-5xl mb-4">🌙</div>
+                                    <h3 class="text-2xl font-bold text-secondary-foreground mb-3">Para quem quer relaxar antes de dormir</h3>
+                                    <p class="text-secondary text-lg leading-relaxed italic">
+                                        "Um sono de qualidade começa uma hora antes de deitar. Criar rituais noturnos prepara corpo e mente para o descanso."
+                                    </p>
+                                </div>
+
+                                <div class="space-y-6 max-w-3xl mx-auto">
+                                    
+                                    <!-- Dica 1 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                                            Desconexão Digital 1 Hora Antes
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">A luz azul das telas interfere na produção de melatonina, o hormônio do sono. Desligue todos os dispositivos eletrônicos pelo menos 1 hora antes de dormir. Use esse tempo para atividades relaxantes offline.</p>
+                                    </div>
+
+                                    <!-- Dica 2 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                                            Leitura de Papel
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Leia um livro físico por 15-30 minutos na cama. Escolha algo leve, que não seja muito estimulante. A leitura relaxa a mente e prepara o corpo para dormir, sem a interferência da luz das telas.</p>
+                                    </div>
+
+                                    <!-- Dica 3 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+                                            Chá Calmante
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">Prepare um chá relaxante cerca de 40 minutos antes de dormir:</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-cup-hot-fill text-primary mr-2 mt-1"></i>
+                                                <span>Camomila: acalma e reduz ansiedade</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-cup-hot-fill text-primary mr-2 mt-1"></i>
+                                                <span>Melissa: relaxa e melhora qualidade do sono</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-cup-hot-fill text-primary mr-2 mt-1"></i>
+                                                <span>Maracujá: tem propriedades sedativas naturais</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Dica 4 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
+                                            Alongamento Suave
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Faça alongamentos leves por 5-10 minutos. Foque em pescoço, ombros, costas e pernas. Respire profundamente enquanto alonga. Isso libera a tensão acumulada do dia e prepara o corpo para relaxar completamente.</p>
+                                    </div>
+
+                                    <!-- Dica 5 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">5</span>
+                                            Ambiente Preparado
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">Crie um ambiente propício para dormir:</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-moon-stars-fill text-primary mr-2 mt-1"></i>
+                                                <span>Quarto escuro (cortinas blackout ou máscara)</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-thermometer-half text-primary mr-2 mt-1"></i>
+                                                <span>Temperatura agradável (18-22°C é ideal)</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-volume-mute-fill text-primary mr-2 mt-1"></i>
+                                                <span>Silêncio ou ruído branco suave</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-flower1 text-primary mr-2 mt-1"></i>
+                                                <span>Aromaterapia: lavanda, cedro ou bergamota</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-seção: Estressado (Offline) -->
+                        <div id="subsection-estressado" class="subsection hidden">
+                            <div class="bg-white rounded-default p-8 shadow-lg border-2" style="border-color: #64c46f33;">
+                                <div class="text-center mb-6">
+                                    <div class="text-5xl mb-4">🧘</div>
+                                    <h3 class="text-2xl font-bold text-secondary-foreground mb-3">Para quem quer aprender a ficar offline um pouco por dia</h3>
+                                    <p class="text-secondary text-lg leading-relaxed italic">
+                                        "Pequenas pausas conscientes ao longo do dia transformam sua relação com a tecnologia e aumentam sua presença no mundo real."
+                                    </p>
+                                </div>
+
+                                <div class="space-y-6 max-w-3xl mx-auto">
+                                    
+                                    <!-- Dica 1 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                                            Manhã Sem Redes Sociais
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Ao acordar, evite checar redes sociais ou notícias por pelo menos 30 minutos. Use esse tempo para tomar café devagar, fazer alongamentos ou simplesmente observar a manhã começar. Você começa o dia mais presente e menos reativo.</p>
+                                    </div>
+
+                                    <!-- Dica 2 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                                            Pausa Mindful de 5 Minutos
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">A cada 2 horas, faça uma pausa de 5 minutos completamente offline:</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-pause-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Levante-se e caminhe até a janela</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-pause-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Beba água com atenção plena</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-pause-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Respire profundamente 5 vezes</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-pause-circle-fill text-primary mr-2 mt-1"></i>
+                                                <span>Observe sons e sensações ao redor</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Dica 3 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+                                            Domingo Analógico
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Escolha um domingo por mês para ser completamente offline. Avise pessoas próximas com antecedência. Passe o dia fazendo atividades analógicas: leitura, artesanato, passeios na natureza, jogos de tabuleiro, conversas face a face. Redescubra prazeres simples.</p>
+                                    </div>
+
+                                    <!-- Dica 4 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
+                                            Substitua Scroll por Hobbies
+                                        </h4>
+                                        <p class="text-secondary mb-3 leading-relaxed">Identifique quando você costuma rolar o feed sem propósito e substitua por:</p>
+                                        <ul class="space-y-2 text-secondary text-sm">
+                                            <li class="flex items-start">
+                                                <i class="bi bi-palette-fill text-primary mr-2 mt-1"></i>
+                                                <span>Desenhar ou colorir mandalas</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-book-half text-primary mr-2 mt-1"></i>
+                                                <span>Ler alguns capítulos de um livro</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-music-note-list text-primary mr-2 mt-1"></i>
+                                                <span>Tocar um instrumento ou ouvir música sem multitarefa</span>
+                                            </li>
+                                            <li class="flex items-start">
+                                                <i class="bi bi-pen-fill text-primary mr-2 mt-1"></i>
+                                                <span>Escrever pensamentos em um diário</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Dica 5 -->
+                                    <div class="bg-white rounded-lg p-6 shadow-sm border-2" style="border-color: #64c46f20;">
+                                        <h4 class="font-bold text-lg text-secondary-foreground mb-3 flex items-center">
+                                            <span class="bg-[#64c46f] text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">5</span>
+                                            Meditação Guiada Offline
+                                        </h4>
+                                        <p class="text-secondary leading-relaxed">Reserve 10 minutos por dia para sentar em silêncio, sem nenhum dispositivo. Feche os olhos, observe sua respiração, apenas esteja presente. Não precisa "esvaziar a mente" - apenas observe pensamentos passando como nuvens. Com prática, você desenvolve clareza mental e reduz dependência de estímulos externos.</p>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                
+                <section id="sugestoes-page" class="hidden-page">
+
+                    <div class="space-y-6">
+                        
+                        <!-- Formulário para enviar sugestão -->
+                       
+                            <form id="user-suggestion-form" class="space-y-4">
+                                <div>
+                                    <label for="suggestion-text" class="block text-sm font-semibold text-secondary mb-2">
+                                        Qual atividade offline você sugere?
+                                    </label>
+                                    <textarea id="suggestion-text" rows="3" placeholder="Ex: Montar um quebra-cabeça de 1000 peças"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-neutral-foreground focus:border-primary focus:bg-white resize-none"></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="suggestion-duration" class="block text-sm font-semibold text-secondary mb-2">
+                                            Duração (minutos)
+                                        </label>
+                                        <input type="number" id="suggestion-duration" min="5" max="300" placeholder="30"
+                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-neutral-foreground focus:border-primary focus:bg-white" />
+                                    </div>
+                                    <div>
+                                        <label for="suggestion-category" class="block text-sm font-semibold text-secondary mb-2">
+                                            Categoria
+                                        </label>
+                                        <select id="suggestion-category" class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-neutral-foreground focus:border-primary focus:bg-white">
+                                            <option value="esporte">Esporte</option>
+                                            <option value="criatividade">Criatividade</option>
+                                            <option value="social">Social</option>
+                                            <option value="natureza">Natureza</option>
+                                            <option value="mindfulness">Autopercepção</option>
+                                            <option value="aprendizado">Aprendizado</option>
+                                            <option value="musica">Música</option>
+                                            <option value="outros">Outros</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="bg-primary text-white font-semibold py-2 px-6 rounded-lg hover:bg-[#64c46f] transition-colors mt-6 mb-8">
+                                    Enviar Sugestão
+                                </button>
+                             
+                            </form>
+                    
+                        </div>
+
+                        <!-- Lista de Sugestões -->
+                        <div class="bg-white p-6 rounded-default shadow-md border border-gray-200 mt-12">
+                            <div id="community-suggestions-list" class="space-y-3">
+                                <!-- Sugestões serão inseridas aqui via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="perfil-page" class="hidden-page">
+                    <div class="max-w-5xl mx-auto px-4">
+                        <!-- Header do Perfil -->
+                        <div class="bg-white rounded-default p-10 shadow-md border border-gray-200 mb-6">
+                            <div class="flex flex-col items-center justify-center">
+                                <!-- Foto de Perfil -->
+                                <div class="relative mb-4">
+                                    <div id="profile-page-img" class="w-32 h-32 rounded-full flex items-center justify-center bg-gray-200 border-4 border-primary overflow-hidden">
+                                        <i class="bi bi-person-fill text-gray-400 text-6xl"></i>
+                                    </div>
+                                    <button id="profile-page-edit-btn"
+                                        class="absolute bottom-0 right-0 text-primary text-2xl hover:text-[#64c46f] transition-all-smooth p-1 bg-white rounded-full shadow-lg">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button id="profile-page-remove-btn"
+                                        class="absolute bottom-0 left-0 text-red-500 text-2xl hover:text-red-700 transition-all-smooth p-1 bg-white rounded-full shadow-lg hidden">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Nome e Data de Criação -->
+                                <h2 id="profile-page-name" class="text-2xl font-bold text-secondary-foreground mb-1" style="color: #1f2937 !important; font-size: 1.5rem !important;">Carregando...</h2>
+                                <p id="profile-page-join-date" class="text-sm text-secondary" style="color: #6b7280 !important;">Membro desde Janeiro 2025</p>
+                            </div>
+                        </div>
+
+
+
+                        <!-- Suas Conquistas -->
+                        <div class="bg-white rounded-default p-8 shadow-md border border-gray-200 mb-6">
+                            <h3 class="text-xl font-bold text-secondary-foreground mb-6 text-center">
+                                <i class="bi bi-trophy-fill text-yellow-500 mr-2"></i>Suas Conquistas
+                            </h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                                <!-- Horas Desconectadas -->
+                                <div class="bg-white p-6 rounded-2xl border-2 text-center" style="border-color: #64c46f33;">
+                                    <i class="bi bi-clock-history text-4xl mb-3" style="color: #64c46f;"></i>
+                                    <p class="text-3xl font-bold" id="total-hours" style="color: #64c46f !important; font-size: 1.875rem !important;">0</p>
+                                    <p class="text-sm font-semibold mt-1" style="color: #64c46f;">Horas Desconectadas</p>
+                                </div>
+
+                                <!-- Atividades Realizadas -->
+                                <div class="bg-white p-6 rounded-2xl border-2 text-center" style="border-color: #64c46f33;">
+                                    <i class="bi bi-star-fill text-4xl mb-3" style="color: #64c46f;"></i>
+                                    <p class="text-3xl font-bold" id="total-activities" style="color: #64c46f !important; font-size: 1.875rem !important;">0</p>
+                                    <p class="text-sm font-semibold mt-1" style="color: #64c46f;">Atividades Realizadas</p>
+                                </div>
+
+                                <!-- Sequência de Dias -->
+                                <div class="bg-white p-6 rounded-2xl border-2 text-center" style="border-color: #64c46f33;">
+                                    <i class="bi bi-calendar-check-fill text-4xl mb-3" style="color: #64c46f;"></i>
+                                    <p class="text-3xl font-bold" id="streak-days" style="color: #64c46f !important; font-size: 1.875rem !important;">0</p>
+                                    <p class="text-sm font-semibold mt-1" style="color: #64c46f;">Dias em Sequência</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Configurações -->
+                        <div class="bg-white rounded-default p-8 shadow-md border border-gray-200">
+                            <h3 class="text-xl font-bold text-secondary-foreground mb-6 text-center">
+                                <i class="bi bi-gear-fill mr-2"></i>Configurações
+                            </h3>
+                            
+                            <div class="max-w-3xl mx-auto">
+                                <!-- Aparência -->
+                                <div class="mb-6 pb-6 border-b border-gray-200">
+                                <h4 class="font-semibold text-secondary-foreground mb-3">Aparência</h4>
+                                <div class="flex items-center justify-between">
+                                    <label class="text-sm text-gray-700">Tema Escuro</label>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="dark-mode-toggle" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Notificações -->
+                            <div class="mb-6 pb-6 border-b border-gray-200">
+                                <h4 class="font-semibold text-secondary-foreground mb-3">Notificações</h4>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <label class="text-sm text-gray-700">Publicações de outros usuários</label>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="notif-posts-toggle" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <label class="text-sm text-gray-700">Sugestões de atividades</label>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="notif-suggestions-toggle" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Configurações Gerais -->
+                            <div>
+                                <h4 class="font-semibold text-secondary-foreground mb-3">Configurações Gerais</h4>
+                                <div class="space-y-3">
+                                    <!-- Alterar E-mail -->
+                                    <div class="rounded-lg overflow-hidden">
+                                        <button id="change-email-btn" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-all-smooth flex items-center justify-between">
+                                            <span class="text-sm text-gray-700"><i class="bi bi-envelope-fill mr-2"></i>Alterar E-mail</span>
+                                            <i id="email-chevron" class="bi bi-chevron-right text-gray-400 transition-transform duration-200"></i>
+                                        </button>
+                                        <div id="change-email-form" class="hidden bg-white border-t border-gray-200 p-4">
+                                            <form class="space-y-3">
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">E-mail Atual</label>
+                                                    <input type="email" id="current-email-display" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-sm" readonly>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">Novo E-mail</label>
+                                                    <input type="email" id="new-email-input" placeholder="Digite o novo e-mail" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary text-sm" required>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">Confirmar Novo E-mail</label>
+                                                    <input type="email" id="confirm-email-input" placeholder="Confirme o novo e-mail" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary text-sm" required>
+                                                </div>
+                                                <div class="flex gap-2 pt-2">
+                                                    <button type="submit" id="save-email-btn" class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-[#64c46f] transition-all-smooth text-sm font-medium">
+                                                        Salvar
+                                                    </button>
+                                                    <button type="button" id="cancel-email-btn" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition-all-smooth text-sm font-medium">
+                                                        Cancelar
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Alterar Senha -->
+                                    <div class="rounded-lg overflow-hidden">
+                                        <button id="change-password-btn" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-all-smooth flex items-center justify-between">
+                                            <span class="text-sm text-gray-700"><i class="bi bi-key-fill mr-2"></i>Alterar Senha</span>
+                                            <i id="password-chevron" class="bi bi-chevron-right text-gray-400 transition-transform duration-200"></i>
+                                        </button>
+                                        <div id="change-password-form" class="hidden bg-white border-t border-gray-200 p-4">
+                                            <form class="space-y-3">
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">Senha Atual</label>
+                                                    <input type="password" id="current-password-input" placeholder="Digite sua senha atual" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary text-sm" required>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">Nova Senha</label>
+                                                    <input type="password" id="new-password-input" placeholder="Digite a nova senha (mín. 6 caracteres)" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary text-sm" required minlength="6">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">Confirmar Nova Senha</label>
+                                                    <input type="password" id="confirm-password-input" placeholder="Confirme a nova senha" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary text-sm" required minlength="6">
+                                                </div>
+                                                <div class="flex gap-2 pt-2">
+                                                    <button type="submit" id="save-password-btn" class="flex-1 bg-primary text-white py-2 rounded-lg hover:bg-[#64c46f] transition-all-smooth text-sm font-medium">
+                                                        Salvar
+                                                    </button>
+                                                    <button type="button" id="cancel-password-btn" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition-all-smooth text-sm font-medium">
+                                                        Cancelar
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <button id="delete-account-btn" class="w-full text-left px-4 py-3 bg-red-50 hover:bg-red-100 rounded-lg transition-all-smooth flex items-center justify-between">
+                                        <span class="text-sm text-red-600"><i class="bi bi-trash-fill mr-2"></i>Deletar Conta</span>
+                                        <i class="bi bi-chevron-right text-red-400"></i>
+                                    </button>
+                                    <button id="logout-profile-btn" class="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-all-smooth flex items-center justify-between">
+                                        <span class="text-sm text-gray-700"><i class="bi bi-box-arrow-right mr-2"></i>Sair da Conta</span>
+                                        <i class="bi bi-chevron-right text-gray-400"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+
+            <aside class="sidebar-right">
+                <div class="p-4 text-center text-secondary">
+                    </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Modal de Confirmação para Salvar Atividade/Sugestão (padronizado) -->
+    <div id="save-activity-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-[#64c46f] mb-4">
+                    <i class="bi bi-bookmark-plus text-2xl" style="color: #ffffff;"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-secondary-foreground mb-2">Salvar Sugestão</h3>
+                <p class="text-sm text-gray-600 mb-6">
+                    Deseja salvar "<span id="modal-activity-name" class="font-semibold" style="color: #64c46f;"></span>" como uma atividade para fazer?
+                </p>
+                <div class="flex gap-3 justify-center">
+                    <button id="modal-cancel-btn" class="px-6 py-2 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 transition-colors">
+                        Não
+                    </button>
+                    <button id="modal-confirm-btn" class="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-[#64c46f] transition-colors">
+                        Sim, salvar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Alerta Genérico (padronizado) -->
+    <div id="alert-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <p id="alert-modal-message" class="text-sm font-bold text-gray-700"></p>
+            </div>
+            <div class="flex justify-center">
+                <button id="alert-ok-btn" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-[#64c46f] transition-all-smooth font-medium">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-heading font-semibold text-secondary-foreground">
+                    Editar Perfil
+                </h2>
+                <button id="close-modal" class="text-secondary hover:text-primary text-2xl">
+                    ×
+                </button>
+            </div>
+
+            <div class="space-y-6">
+
+                <div class="flex flex-col items-center">
+                    <div class="relative">
+                        <div id="profile-img" class="w-32 h-32 rounded-full flex items-center justify-center bg-gray-200 border-4 border-primary overflow-hidden">
+                            <i class="bi bi-person-fill text-gray-400 text-6xl"></i>
+                        </div>
+                        <button id="edit-photo-btn"
+                            class="absolute bottom-0 right-0 text-primary text-2xl hover:text-[#64c46f] transition-all-smooth p-1 bg-white rounded-full">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button id="remove-photo-btn"
+                            class="absolute bottom-0 left-0 text-red-500 text-2xl hover:text-red-700 transition-all-smooth p-1 bg-white rounded-full hidden">
+                            <i class="bi bi-trash-fill"></i>
+                        </button>
+                        <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
+                    </div>
+                    <p class="mt-4 text-sm text-secondary">Clique no botão para alterar a foto</p>
+                </div>
+
+
+                <form id="profile-form" class="space-y-4">
+                    <div>
+                        <label for="profile-name-input" class="block text-sm font-semibold text-secondary mb-2">
+                            Nome
+                        </label>
+                        <input type="text" id="profile-name-input" placeholder="Seu nome"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-neutral-foreground transition-all-smooth focus:border-primary focus:bg-white" />
+                    </div>
+
+                    <div>
+                        <label for="profile-email" class="block text-sm font-semibold text-secondary mb-2">
+                            E-mail
+                        </label>
+                        <input type="email" id="profile-email" placeholder="E-mail"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-neutral-foreground focus:border-primary focus:bg-white" />
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-primary text-primary-foreground font-semibold py-3 px-6 rounded-lg transition-all-smooth hover:bg-secondary hover:text-secondary-foreground">
+                        Salvar Alterações
+                    </button>
+                </form>
+
+                <hr class="border-gray-200" />
+
+                <button id="logout-btn"
+                    class="w-full bg-red-500 text-white font-semibold py-3 px-6 rounded-lg transition-all-smooth hover:bg-red-600">
+                    Sair
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Logout -->
+    <div id="logout-confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-heading font-semibold text-secondary-foreground mb-2">
+                    Realmente deseja sair?
+                </h2>
+                <p class="text-sm text-gray-600">
+                    Você será redirecionado para a tela de login.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="cancel-logout-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all-smooth font-medium">
+                    Não
+                </button>
+                <button id="confirm-logout-btn" class="flex-1 px-4 py-3 bg-primary text-white rounded-lg hover:bg-[#64c46f] transition-all-smooth font-medium">
+                    Sair
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão de Conta -->
+    <div id="delete-account-confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-heading font-semibold text-secondary-foreground mb-2">
+                    Tem certeza que deseja deletar sua conta?
+                </h2>
+                <p class="text-sm text-gray-600">
+                    Esta ação não pode ser desfeita e todos os seus dados serão permanentemente removidos.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="cancel-delete-account-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all-smooth font-medium">
+                    Não
+                </button>
+                <button id="confirm-delete-account-btn" class="flex-1 px-4 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all-smooth font-medium">
+                    Deletar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Remoção de Foto -->
+    <div id="remove-photo-confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-heading font-semibold text-secondary-foreground mb-2">
+                    Deseja remover sua foto de perfil?
+                </h2>
+                <p class="text-sm text-gray-600">
+                    Sua foto será substituída pelo ícone padrão.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="cancel-remove-photo-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all-smooth font-medium">
+                    Cancelar
+                </button>
+                <button id="confirm-remove-photo-btn" class="flex-1 px-4 py-3 bg-primary text-white rounded-lg hover:bg-[#64c46f] transition-all-smooth font-medium">
+                    Remover
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Remoção de Atividade -->
+    <div id="remove-activity-confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-heading font-semibold text-secondary-foreground mb-2">
+                    Deseja remover esta atividade do plano?
+                </h2>
+                <p class="text-sm text-gray-600">
+                    Esta ação não pode ser desfeita.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="cancel-remove-activity-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all-smooth font-medium">
+                    Cancelar
+                </button>
+                <button id="confirm-remove-activity-btn" class="flex-1 px-4 py-3 bg-primary text-white rounded-lg hover:bg-[#64c46f] transition-all-smooth font-medium">
+                    Remover
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Remoção de Horário -->
+    <div id="remove-time-confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-heading font-semibold text-secondary-foreground mb-2">
+                    Deseja remover este horário?
+                </h2>
+                <p class="text-sm text-gray-600">
+                    As sugestões serão atualizadas automaticamente.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="cancel-remove-time-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all-smooth font-medium">
+                    Cancelar
+                </button>
+                <button id="confirm-remove-time-btn" class="flex-1 px-4 py-3 bg-primary text-white rounded-lg hover:bg-[#64c46f] transition-all-smooth font-medium">
+                    Remover
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão de Publicação -->
+    <div id="delete-post-confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-yellow-600 text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-heading font-semibold text-secondary-foreground mb-2">
+                    Tem certeza que deseja excluir esta publicação?
+                </h2>
+                <p class="text-sm text-gray-600">
+                    Esta ação não pode ser desfeita.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="cancel-delete-post-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all-smooth font-medium">
+                    Cancelar
+                </button>
+                <button id="confirm-delete-post-btn" class="flex-1 px-4 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all-smooth font-medium">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Ajuste de Foto -->
+    <div id="photo-crop-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-heading font-semibold text-secondary-foreground">
+                    Ajustar Foto de Perfil
+                </h2>
+                <button id="close-crop-modal" class="text-secondary hover:text-primary text-2xl">
+                    ×
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Preview da imagem com container -->
+                <div class="relative bg-gray-100 rounded-lg overflow-hidden" style="height: 400px;">
+                    <div id="image-crop-container" class="w-full h-full flex items-center justify-center">
+                        <img id="crop-preview-img" src="" alt="Preview" class="max-w-full max-h-full object-contain" style="transform-origin: center; cursor: move;" />
+                    </div>
+                    <!-- Círculo de preview -->
+                    <div class="absolute top-4 right-4 w-24 h-24 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white">
+                        <img id="circle-preview" src="" alt="Preview circular" class="w-full h-full object-cover" />
+                    </div>
+                </div>
+
+                <!-- Controles de Zoom -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-secondary">
+                        <i class="bi bi-zoom-in mr-2"></i>Zoom
+                    </label>
+                    <input type="range" id="zoom-slider" min="100" max="300" value="100" class="w-full" />
+                </div>
+
+                <!-- Controles de Rotação -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-secondary">
+                        <i class="bi bi-arrow-clockwise mr-2"></i>Rotação
+                    </label>
+                    <input type="range" id="rotation-slider" min="0" max="360" value="0" class="w-full" />
+                </div>
+
+                <!-- Botões de ação -->
+                <div class="flex gap-3">
+                    <button id="reset-adjustments" class="flex-1 bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg hover:bg-gray-400 transition-all-smooth">
+                        <i class="bi bi-arrow-counterclockwise mr-2"></i>Resetar
+                    </button>
+                    <button id="apply-crop" class="flex-1 bg-primary text-white font-semibold py-2 px-4 rounded-lg hover:bg-secondary transition-all-smooth">
+                        <i class="bi bi-check-lg mr-2"></i>Aplicar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Visuazação de Foto -->
+    <div id="photo-view-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-heading font-semibold text-secondary-foreground">
+                    Foto de Perfil
+                </h2>
+                <button id="close-view-modal" class="text-secondary hover:text-primary text-2xl">
+                    ×
+                </button>
+            </div>
+
+            <div class="flex justify-center items-center p-4">
+                <img id="view-profile-photo" src="" alt="Foto de Perfil" class="max-w-full max-h-[500px] rounded-lg object-contain" />
+            </div>
+        </div>
+    </div>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <script src="dashboard2.0.js"></script>
+
+    <script src="script.js"></script>
+
+     <!-- SCRIPT PROGRESSO SEMANAL -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dias = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+    const progressoInicial = dias.reduce((acc, dia) => {
+        acc[dia] = { atividades: 0, progresso: 0 };
+        return acc;
+    }, {});
+
+    const progressoSalvo = JSON.parse(localStorage.getItem('progressoSemanal')) || progressoInicial;
+    const inicioSemanaSalvo = localStorage.getItem('inicioSemana');
+    const hoje = new Date();
+    const inicioSemanaAtual = new Date(hoje);
+    inicioSemanaAtual.setDate(hoje.getDate() - hoje.getDay() + 1); 
+
+    // Zera semanalmente
+    if (!inicioSemanaSalvo || new Date(inicioSemanaSalvo) < inicioSemanaAtual) {
+        localStorage.setItem('progressoSemanal', JSON.stringify(progressoInicial));
+        localStorage.setItem('inicioSemana', inicioSemanaAtual.toISOString());
+    }
+
+    // Atualiza interface
+    function atualizarBarras() {
+        dias.forEach((dia, i) => {
+            const progressoDia = progressoSalvo[dia]?.progresso || 0;
+            const barra = document.querySelectorAll('.bg-gray-200 .bg-primary')[i];
+            const texto = document.querySelectorAll('.text-xs.text-gray-600')[i];
+            if (barra && texto) {
+                barra.style.width = progressoDia + '%';
+                texto.textContent = progressoDia + '%';
+            }
+        });
+    }
+
+    atualizarBarras();
+
+    // Função para registrar atividade (um exemplo)
+    window.registrarAtividade = function (dia) {
+        const dadosDia = progressoSalvo[dia];
+        if (!dadosDia) return;
+        dadosDia.atividades = Math.min(2, dadosDia.atividades + 1);
+        dadosDia.progresso = dadosDia.atividades === 1 ? 50 : 100;
+        localStorage.setItem('progressoSemanal', JSON.stringify(progressoSalvo));
+        atualizarBarras();
+    };
+});
+        </script>
+
+</body>
+</html>
